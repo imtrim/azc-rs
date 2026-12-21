@@ -8,14 +8,9 @@ use crate::version::{self, SemVer};
 pub const REPO: &str = "imtrim/azc-rs";
 const API: &str = "https://api.github.com";
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct Release {
     pub tag_name: String,
-}
-
-#[derive(Deserialize)]
-struct Tag {
-    name: String,
 }
 
 impl Release {
@@ -31,59 +26,41 @@ impl Release {
 #[derive(Clone)]
 pub struct Updater {
     http: reqwest::Client,
-    api: String,
-    repo: String,
-    token: Option<String>,
-}
-
-fn token_from_env() -> Option<String> {
-    ["GH_TOKEN", "GITHUB_TOKEN"]
-        .iter()
-        .find_map(|k| std::env::var(k).ok())
-        .or_else(|| {
-            let out = std::process::Command::new("gh").args(["auth", "token"]).output().ok()?;
-            out.status.success().then(|| String::from_utf8_lossy(&out.stdout).to_string())
-        })
-        .map(|t| t.trim().to_string())
-        .filter(|t| !t.is_empty())
+    url: String,
 }
 
 impl Updater {
-    pub fn new(api: &str, repo: &str, token: Option<String>) -> Result<Self> {
+    pub fn github() -> Result<Self> {
+        Self::new(API, REPO)
+    }
+
+    fn new(api: &str, repo: &str) -> Result<Self> {
         let http = reqwest::Client::builder()
             .user_agent(concat!("azc-rs/", env!("CARGO_PKG_VERSION")))
             .connect_timeout(Duration::from_secs(10))
             .timeout(Duration::from_secs(30))
             .build()?;
-        Ok(Self { http, api: api.trim_end_matches('/').to_string(), repo: repo.to_string(), token })
-    }
-
-    pub fn from_env() -> Result<Self> {
-        Self::new(API, REPO, token_from_env())
+        Ok(Self { http, url: format!("{api}/repos/{repo}/releases/latest") })
     }
 
     pub async fn latest(&self) -> Result<Release> {
-        let url = format!("{}/repos/{}/tags?per_page=100", self.api, self.repo);
-        let mut rb = self
+        let resp = self
             .http
-            .get(&url)
+            .get(&self.url)
             .header("accept", "application/vnd.github+json")
-            .header("x-github-api-version", "2022-11-28");
-        if let Some(t) = &self.token {
-            rb = rb.bearer_auth(t);
-        }
-        let resp = rb.send().await?;
-        let tags: Vec<Tag> = match resp.status().as_u16() {
+            .header("x-github-api-version", "2022-11-28")
+            .send()
+            .await?;
+        let release: Release = match resp.status().as_u16() {
             200 => resp.json().await?,
-            404 if self.token.is_none() => bail!("repository not visible: it may be private, set GH_TOKEN"),
-            404 => bail!("repository not found"),
+            404 => bail!("no releases yet"),
+            403 | 429 => bail!("GitHub limits requests from this address, try again in an hour"),
             s => bail!("GitHub API: HTTP {s}"),
         };
-        tags.into_iter()
-            .filter_map(|t| SemVer::parse(&t.name).map(|v| (v, t.name)))
-            .max_by_key(|(v, _)| *v)
-            .map(|(_, tag_name)| Release { tag_name })
-            .ok_or_else(|| anyhow::anyhow!("no version tags yet"))
+        if SemVer::parse(&release.tag_name).is_none() {
+            bail!("unexpected release name: {}", release.tag_name);
+        }
+        Ok(release)
     }
 }
 
@@ -92,21 +69,20 @@ mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::testutil::{Mock, ok};
+    use crate::testutil::{Mock, Req, ok};
+
+    type Answer = fn(&Req, usize) -> (u16, String);
 
     #[tokio::test]
-    async fn picks_highest_version_tag() {
+    async fn reads_latest_release_without_token() {
         let m = Mock::start(|r, _| match r.path.as_str() {
-            "/repos/o/r/tags" => {
-                ok(&json!([{"name": "v0.9.0"}, {"name": "v0.10.1"}, {"name": "nightly"}, {"name": "v0.2.0"}]))
-            }
+            "/repos/o/r/releases/latest" => ok(&json!({"tag_name": "v0.10.1", "draft": false})),
             _ => (404, String::new()),
         })
         .await;
-        let u = Updater::new(&m.url, "o/r", Some("tok".into())).unwrap();
-        let rel = u.latest().await.unwrap();
+        let rel = Updater::new(&m.url, "o/r").unwrap().latest().await.unwrap();
         assert_eq!(rel.tag_name, "v0.10.1");
-        assert_eq!(m.last("GET", "/repos/o/r/tags").unwrap().header("authorization"), Some("Bearer tok"));
+        assert_eq!(m.last("GET", "/repos/o/r/releases/latest").unwrap().header("authorization"), None);
         assert!(rel.is_newer_than(SemVer(0, 9, 9)));
         assert!(!rel.is_newer_than(SemVer(0, 10, 1)));
         assert_eq!(
@@ -117,16 +93,16 @@ mod tests {
 
     #[tokio::test]
     async fn latest_errors() {
-        let m = Mock::start(|_, _| (404, String::new())).await;
-        let anon = Updater::new(&m.url, "o/r", None).unwrap();
-        assert!(anon.latest().await.unwrap_err().to_string().contains("GH_TOKEN"));
-        let authed = Updater::new(&m.url, "o/r", Some("t".into())).unwrap();
-        assert!(authed.latest().await.unwrap_err().to_string().contains("not found"));
-        let m = Mock::start(|_, _| (500, String::new())).await;
-        let u = Updater::new(&m.url, "o/r", None).unwrap();
-        assert!(u.latest().await.unwrap_err().to_string().contains("500"));
-        let m = Mock::start(|_, _| ok(&json!([{"name": "latest"}]))).await;
-        let u = Updater::new(&m.url, "o/r", None).unwrap();
-        assert!(u.latest().await.unwrap_err().to_string().contains("no version tags"));
+        let answers: [(Answer, &str); 4] = [
+            (|_, _| (404, String::new()), "no releases"),
+            (|_, _| (403, String::new()), "limits requests"),
+            (|_, _| (500, String::new()), "500"),
+            (|_, _| ok(&json!({"tag_name": "nightly"})), "nightly"),
+        ];
+        for (answer, needle) in answers {
+            let m = Mock::start(answer).await;
+            let e = Updater::new(&m.url, "o/r").unwrap().latest().await.unwrap_err().to_string();
+            assert!(e.contains(needle), "{e}");
+        }
     }
 }

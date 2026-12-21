@@ -150,7 +150,7 @@ fn main() -> Result<()> {
             Ok(())
         }
         Cmd::Update => {
-            let rel = rt.block_on(update::Updater::from_env()?.latest())?;
+            let rel = rt.block_on(update::Updater::github()?.latest())?;
             if rel.is_newer_than(version::current()) {
                 println!(
                     "update available: {} → {}\nrebuild from source:\n  {}",

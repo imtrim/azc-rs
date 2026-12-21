@@ -1019,7 +1019,7 @@ impl App {
         }
         self.update = UpdateState::Checking;
         self.spawn_task(async {
-            let r = async { Updater::from_env()?.latest().await }.await;
+            let r = async { Updater::github()?.latest().await }.await;
             Msg::Update(UpdateMsg::Checked(r.map_err(|e| format!("{e:#}"))))
         });
     }
