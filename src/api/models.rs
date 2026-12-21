@@ -416,8 +416,8 @@ pub struct Referral {
 }
 
 impl Referral {
-    pub fn link(&self) -> Option<String> {
-        (!self.program.code.is_empty()).then(|| format!("https://aeza.net/?ref={}", self.program.code))
+    pub fn link(&self, host: &str) -> Option<String> {
+        (!self.program.code.is_empty()).then(|| format!("https://{host}/?ref={}", self.program.code))
     }
 }
 

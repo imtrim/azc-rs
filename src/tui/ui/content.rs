@@ -737,7 +737,7 @@ fn referral(f: &mut Frame, area: Rect, app: &mut App, p: &Palette) {
     let val = |v: String, c: Color| Span::styled(v, Style::new().fg(c));
     let pct = |v: f64| format!("{}%", util::num((v * 100.0 * 10.0).round() / 10.0));
     let mut lines = Vec::new();
-    if let Some(link) = r.link() {
+    if let Some(link) = r.link(app.site().host()) {
         lines.push(Line::from(vec![key("Link"), val(app.mask(&link), p.fg), val("  y — copy".into(), p.dim)]));
     }
     if let Some(v) = r.program.percent {

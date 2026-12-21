@@ -379,7 +379,7 @@ fn account_lines(app: &App, p: &Palette) -> Vec<Line<'static>> {
         match (a.tfa_enabled, a.tfa.as_deref().filter(|m| !m.is_empty())) {
             (true, Some(method)) => row("2FA", format!("on · {method}"), p.success),
             (true, None) => row("2FA", "on".into(), p.success),
-            (false, _) => row("2FA", "off · enable on my.aeza.net".into(), p.warning),
+            (false, _) => row("2FA", format!("off · enable on {}", app.site().panel()), p.warning),
         },
     ]);
     lines

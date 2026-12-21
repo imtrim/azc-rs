@@ -16,7 +16,7 @@ use super::{
     ui,
 };
 use crate::{
-    config::{Config, KeyMode, temp_path},
+    config::{Config, KeyMode, Site, temp_path},
     testutil::{Mock, Req, ok},
     update::Release,
 };
@@ -600,6 +600,8 @@ async fn first_run_asks_for_key_and_saves_profile() {
     assert!(app.client.is_none());
     assert!(matches!(app.overlay, Some(Overlay::Form(_))));
     app.handle(Msg::Key(KeyEvent::new(KeyCode::Tab, KeyModifiers::NONE)));
+    app.handle(Msg::Key(KeyEvent::new(KeyCode::Right, KeyModifiers::NONE)));
+    app.handle(Msg::Key(KeyEvent::new(KeyCode::Tab, KeyModifiers::NONE)));
     app.handle(Msg::Paste("abcdefghijklmnop".into()));
     app.handle(Msg::Key(KeyEvent::new(KeyCode::Char('s'), KeyModifiers::CONTROL)));
     assert!(app.client.is_some());
@@ -609,6 +611,8 @@ async fn first_run_asks_for_key_and_saves_profile() {
     assert!(app.data.account.data.is_some());
     let saved = Config::load_from(&app.cfg.file()).unwrap();
     assert_eq!(saved.api_key("default").as_deref(), Some("abcdefghijklmnop"));
+    assert_eq!(saved.site("default"), Site::Ru);
+    assert_eq!(app.site().panel(), "my.aeza.ru");
     std::fs::remove_dir_all(app.cfg.file().parent().unwrap()).ok();
 }
 
@@ -622,10 +626,10 @@ async fn update_states() {
     assert!(!screen.contains("available"), "{screen}");
     assert!(screen.lines().any(|l| l.contains("SETTINGS") && l.contains("⬆ new")), "{screen}");
     h.goto(Section::Settings);
-    assert!(h.screen().contains("copy build command"));
+    assert!(h.screen().contains("copy update command"));
     super::settings::activate(&mut h.app, Setting::Update);
     let (text, _, _) = h.app.status.clone().unwrap();
-    assert!(text.contains("build command copied"), "{text}");
+    assert!(text.contains("update command copied"), "{text}");
     let old = Release { tag_name: "v0.0.1".into() };
     h.app.handle(Msg::Update(UpdateMsg::Checked(Ok(old))));
     assert_eq!(h.app.update, UpdateState::Latest("v0.0.1".into()));
@@ -1792,4 +1796,29 @@ async fn enter_never_confirms_a_charge() {
     assert_eq!(h.mock.count("POST", "/services/1/backups/enable"), 0);
     h.yes().await;
     assert_eq!(h.mock.count("POST", "/services/1/backups/enable"), 1);
+}
+
+#[tokio::test]
+async fn site_follows_the_profile() {
+    let mut h = harness(routes).await;
+    h.goto(Section::Settings);
+    assert!(h.screen().contains("aeza.net"));
+    super::settings::activate(&mut h.app, Setting::Site);
+    let Some(Overlay::Form(f)) = &h.app.overlay else { panic!("no form") };
+    assert_eq!((f.get("profile"), f.get("site")), ("default".into(), "net".into()));
+    h.key(KeyCode::Tab);
+    h.key(KeyCode::Right);
+    h.key(KeyCode::Tab);
+    h.chars("ru-key-0123456789");
+    h.ctrl('s');
+    h.settle().await;
+    assert!(h.screen().contains("aeza.ru"));
+
+    h.app.cfg.set_api_key("other", "net-key-0123456789");
+    h.app.switch_profile("other");
+    h.settle().await;
+    assert_eq!(h.app.site(), Site::Net);
+    h.app.switch_profile("default");
+    h.settle().await;
+    assert_eq!(h.app.site(), Site::Ru);
 }

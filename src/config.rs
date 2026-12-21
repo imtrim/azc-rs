@@ -85,6 +85,8 @@ pub struct Config {
     pub profiles: BTreeMap<String, Profile>,
     #[serde(skip)]
     pub path: Option<PathBuf>,
+    #[serde(skip)]
+    pub forced_site: Option<Site>,
     #[cfg(feature = "demo")]
     #[serde(skip)]
     pub demo: bool,
@@ -103,6 +105,7 @@ impl Default for Config {
             base_url: None,
             profiles: BTreeMap::new(),
             path: None,
+            forced_site: None,
             #[cfg(feature = "demo")]
             demo: false,
         }
@@ -113,6 +116,57 @@ impl Default for Config {
 #[serde(default)]
 pub struct Profile {
     pub api_key: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub site: Option<Site>,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, clap::ValueEnum)]
+#[serde(rename_all = "lowercase")]
+pub enum Site {
+    #[default]
+    Net,
+    Ru,
+}
+
+impl Site {
+    pub const ALL: [Self; 2] = [Self::Net, Self::Ru];
+
+    pub const fn code(self) -> &'static str {
+        match self {
+            Self::Net => "net",
+            Self::Ru => "ru",
+        }
+    }
+
+    pub const fn host(self) -> &'static str {
+        match self {
+            Self::Net => "aeza.net",
+            Self::Ru => "aeza.ru",
+        }
+    }
+
+    pub const fn panel(self) -> &'static str {
+        match self {
+            Self::Net => "my.aeza.net",
+            Self::Ru => "my.aeza.ru",
+        }
+    }
+
+    pub const fn api_url(self) -> &'static str {
+        match self {
+            Self::Net => "https://my.aeza.net/api/v2",
+            Self::Ru => "https://my.aeza.ru/api/v2",
+        }
+    }
+
+    pub fn from_code(code: &str) -> Self {
+        Self::ALL.into_iter().find(|s| s.code() == code).unwrap_or_default()
+    }
+
+    pub fn of_url(url: &str) -> Option<Self> {
+        let url = url.trim().trim_end_matches('/');
+        Self::ALL.into_iter().find(|s| s.api_url() == url)
+    }
 }
 
 impl Config {
@@ -182,6 +236,24 @@ impl Config {
         self.profiles.get(profile).map(|p| p.api_key.trim().to_string()).filter(|k| !k.is_empty())
     }
 
+    pub fn site(&self, profile: &str) -> Site {
+        self.forced_site
+            .or_else(|| self.profiles.get(profile).and_then(|p| p.site))
+            .or_else(|| self.base_url.as_deref().and_then(Site::of_url))
+            .unwrap_or_default()
+    }
+
+    pub fn api_url(&self, profile: &str) -> String {
+        match self.base_url.as_deref() {
+            Some(url) if Site::of_url(url).is_none() => url.to_string(),
+            _ => self.site(profile).api_url().to_string(),
+        }
+    }
+
+    pub fn set_site(&mut self, profile: &str, site: Site) {
+        self.profiles.entry(profile.to_string()).or_default().site = Some(site);
+    }
+
     pub fn set_api_key(&mut self, profile: &str, key: &str) {
         self.profiles.entry(profile.to_string()).or_default().api_key = key.trim().to_string();
     }
@@ -209,6 +281,29 @@ pub fn temp_path(name: &str) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn site_is_kept_per_profile() {
+        let mut cfg = Config::default();
+        cfg.set_api_key("old", "k");
+        assert_eq!(cfg.api_url("old"), "https://my.aeza.net/api/v2");
+        cfg.set_site("ru", Site::Ru);
+        assert_eq!(cfg.api_url("ru"), "https://my.aeza.ru/api/v2");
+        assert_eq!(cfg.site("old"), Site::Net);
+
+        cfg.base_url = Some("https://my.aeza.ru/api/v2/".into());
+        assert_eq!(cfg.site("old"), Site::Ru);
+        cfg.set_site("old", Site::Net);
+        assert_eq!(cfg.api_url("old"), "https://my.aeza.net/api/v2");
+
+        cfg.forced_site = Some(Site::Ru);
+        assert_eq!(cfg.site("old"), Site::Ru);
+        let text = toml::to_string_pretty(&cfg).unwrap();
+        assert!(text.contains("site = \"ru\"") && !text.contains("forced"), "{text}");
+
+        cfg.base_url = Some("http://127.0.0.1:1".into());
+        assert_eq!(cfg.api_url("ru"), "http://127.0.0.1:1");
+    }
 
     #[test]
     fn roundtrip_through_file() {

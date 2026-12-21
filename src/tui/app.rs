@@ -17,12 +17,12 @@ use super::{
 };
 use crate::{
     api::{
-        ApiError, Client, DEFAULT_BASE_URL,
+        ApiError, Client,
         billing::{Autopay, Catalog, Invoice},
         models::*,
     },
     clipboard,
-    config::Config,
+    config::{Config, Site},
     update::{Release, Updater},
     util, version,
 };
@@ -577,7 +577,6 @@ pub struct App {
     pub cfg: Config,
     pub profile: String,
     pub key_from_env: bool,
-    pub base_url: String,
     pub section: Section,
     pub focus: Focus,
     pub sel: HashMap<Section, usize>,
@@ -615,14 +614,12 @@ impl App {
         key_from_env: bool,
         tx: UnboundedSender<Msg>,
     ) -> Self {
-        let base_url = cfg.base_url.clone().unwrap_or_else(|| DEFAULT_BASE_URL.to_string());
         let mut app = Self {
             client: None,
             tx,
             cfg,
             profile,
             key_from_env,
-            base_url,
             section: Section::Overview,
             focus: Focus::Sidebar,
             sel: HashMap::new(),
@@ -710,7 +707,7 @@ impl App {
     }
 
     pub fn connect(&mut self, key: &str) {
-        match Client::new(&self.base_url, key) {
+        match Client::new(&self.cfg.api_url(&self.profile), key) {
             Ok(c) => {
                 self.client = Some(c);
                 self.generation += 1;
@@ -730,6 +727,10 @@ impl App {
             }
             Err(err) => self.log(Level::Error, err.to_string()),
         }
+    }
+
+    pub fn site(&self) -> Site {
+        self.cfg.site(&self.profile)
     }
 
     pub fn ask_api_key(&mut self, first_run: bool) {
@@ -1024,12 +1025,12 @@ impl App {
         });
     }
 
-    pub fn copy_build_command(&mut self) {
+    pub fn copy_update_command(&mut self) {
         let UpdateState::Available(rel) = &self.update else { return };
-        let cmd = rel.build_command();
+        let cmd = rel.update_command();
         let tag = rel.tag_name.clone();
         match crate::clipboard::copy(&cmd) {
-            Ok(()) => self.log(Level::Ok, format!("{tag} — build command copied")),
+            Ok(()) => self.log(Level::Ok, format!("{tag} — update command copied")),
             Err(e) => self.log(Level::Error, format!("clipboard: {e}")),
         }
     }
@@ -1283,6 +1284,7 @@ impl App {
         };
         self.profile = name.to_string();
         self.key_from_env = false;
+        self.cfg.forced_site = None;
         self.cfg.active_profile = Some(name.to_string());
         self.save_config();
         self.connect(&key);

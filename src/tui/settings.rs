@@ -14,6 +14,7 @@ pub enum Setting {
     Profile,
     AccountName,
     AccountPassword,
+    Site,
     ApiKey,
     Refresh,
     ConfigFile,
@@ -47,19 +48,20 @@ impl Setting {
     pub const fn group(self) -> SettingGroup {
         match self {
             Self::Theme | Self::Keys | Self::Icons | Self::Streamer | Self::ConfirmQuit => SettingGroup::Interface,
-            Self::Profile | Self::ApiKey | Self::Refresh | Self::ConfigFile => SettingGroup::Connection,
+            Self::Profile | Self::Site | Self::ApiKey | Self::Refresh | Self::ConfigFile => SettingGroup::Connection,
             Self::AccountName | Self::AccountPassword => SettingGroup::Account,
             Self::Version | Self::Commit | Self::CommitDate | Self::BinaryHash | Self::Update => SettingGroup::About,
         }
     }
 
-    pub const ALL: [Self; 16] = [
+    pub const ALL: [Self; 17] = [
         Self::Theme,
         Self::Keys,
         Self::Icons,
         Self::Streamer,
         Self::ConfirmQuit,
         Self::Profile,
+        Self::Site,
         Self::ApiKey,
         Self::Refresh,
         Self::ConfigFile,
@@ -80,6 +82,7 @@ impl Setting {
             Self::Streamer => "Streamer mode",
             Self::ConfirmQuit => "Confirm quit",
             Self::Profile => "Profile",
+            Self::Site => "Site",
             Self::ApiKey => "API key",
             Self::Refresh => "Auto-refresh",
             Self::ConfigFile => "Config file",
@@ -108,6 +111,7 @@ impl Setting {
             Self::Streamer => "off".into(),
             Self::ConfirmQuit => if app.cfg.confirm_quit { "on" } else { "off" }.into(),
             Self::Profile => app.mask(&app.profile),
+            Self::Site => app.site().host().into(),
             Self::ApiKey if app.key_from_env => "from environment".into(),
             Self::ApiKey => app.cfg.api_key(&app.profile).map_or_else(|| "not set".into(), |k| config::mask_key(&k)),
             Self::Refresh if app.cfg.refresh_secs == 0 => "off".into(),
@@ -149,7 +153,7 @@ pub fn update_text(app: &App) -> String {
             format!("up to date ({tag}) · Enter — check")
         }
         UpdateState::Available(rel) => {
-            format!("⬆ {} available · Enter — copy build command", rel.tag_name)
+            format!("⬆ {} available · Enter — copy update command", rel.tag_name)
         }
         UpdateState::Failed(err) => format!("{err} · Enter — retry"),
     }
@@ -184,12 +188,12 @@ pub fn activate(app: &mut App, s: Setting) {
             items.push(("+ Add profile".into(), Action::AddProfile));
             app.overlay = Some(Overlay::Menu(Menu { title: "Profiles".into(), items, cursor: 0 }));
         }
-        Setting::ApiKey => actions::trigger(app, Action::EditApiKey),
+        Setting::Site | Setting::ApiKey => actions::trigger(app, Action::EditApiKey),
         Setting::AccountName => actions::trigger(app, Action::EditAccountName),
         Setting::AccountPassword => actions::trigger(app, Action::ChangeAccountPassword),
         Setting::Refresh => actions::trigger(app, Action::CycleRefresh),
         Setting::Update => match app.update {
-            UpdateState::Available(_) => app.copy_build_command(),
+            UpdateState::Available(_) => app.copy_update_command(),
             UpdateState::Checking => {}
             _ => app.check_update(),
         },

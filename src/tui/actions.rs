@@ -17,6 +17,7 @@ use crate::{
         models::{Choice, DnsRecord, Domain, Ipv4, Service},
     },
     clipboard,
+    config::Site,
     util::{self, money, term_label},
 };
 
@@ -450,7 +451,7 @@ impl Op {
                 c.change_account_password(&current, &new).await?;
                 return Ok(OpOut::Info(
                     Info::new("Account password changed", vec![InfoRow::secret("New password", new)])
-                        .note("Sign in to my.aeza.net with it from now on: y — copy"),
+                        .note("Sign in to the website with it from now on: y — copy"),
                 ));
             }
             Self::Command { id, command, body, .. } => c.service_command(id, command, body).await?,
@@ -816,7 +817,7 @@ pub fn trigger(app: &mut App, action: Action) {
             );
         }
         Action::Pay(a) => pay::trigger(app, a),
-        Action::CopyReferral => match app.data.referral.data.as_ref().and_then(|r| r.link()) {
+        Action::CopyReferral => match app.data.referral.data.as_ref().and_then(|r| r.link(app.site().host())) {
             Some(link) => copy(app, &link, false),
             None => {
                 app.fetch(Source::Referral);
@@ -1187,7 +1188,7 @@ pub fn trigger(app: &mut App, action: Action) {
         Action::ToggleStreamer => app.toggle_streamer(),
         Action::CycleKeys => app.cycle_keys(),
         Action::CheckUpdate => match app.update {
-            super::app::UpdateState::Available(_) => app.copy_build_command(),
+            super::app::UpdateState::Available(_) => app.copy_update_command(),
             _ => app.check_update(),
         },
         Action::SwitchProfile(name) => app.switch_profile(&name),
@@ -1235,12 +1236,16 @@ fn find_record(app: &App, domain: i64, record: i64) -> Option<&DnsRecord> {
 pub fn api_key_form(app: &App, first_run: bool) -> Form<FormKind> {
     let profile = if first_run { app.profile.clone() } else { String::new() };
     let title = if first_run { "Welcome! An Aeza API key is needed" } else { "Profile and API key" };
+    let sites: Vec<Choice> = Site::ALL.iter().map(|s| Choice::new(s.code(), s.host())).collect();
+    let current = app.site();
+    let idx = Site::ALL.iter().position(|s| *s == current).unwrap_or(0);
     Form::new(
         title,
         FormKind::ApiKey,
         vec![
             Field::text("profile", "Profile name", profile).req(),
-            Field::secret("key", "API key", "").req().hint("my.aeza.net → Settings → API. Ctrl+R — reveal"),
+            Field::select("site", "Site", sites, idx).hint("←/→ — choose. Accounts and keys are separate"),
+            Field::secret("key", "API key", "").req().hint("On the website: Settings → API. Ctrl+R — reveal"),
         ],
     )
     .submit_label("Connect")
@@ -1460,6 +1465,8 @@ pub fn submit_form(app: &mut App) {
             let profile = f.get("profile");
             let key = f.get("key");
             app.cfg.set_api_key(&profile, &key);
+            app.cfg.set_site(&profile, Site::from_code(&f.get("site")));
+            app.cfg.forced_site = None;
             app.cfg.active_profile = Some(profile.clone());
             app.save_config();
             app.profile = profile;
@@ -1569,7 +1576,7 @@ pub fn submit_form(app: &mut App) {
         FormKind::AccountName => run_op(app, Op::AccountName(f.get("name").trim().to_string())),
         FormKind::AccountPassword => {
             let op = Op::AccountPassword { current: f.get("current"), new: f.get("new") };
-            let lines = vec!["This is the password for my.aeza.net; API keys keep working.".into()];
+            let lines = vec![format!("This is the password for {}; API keys keep working.", app.site().panel())];
             confirm(app, "Change the account password?".into(), lines, true, None, op);
         }
         FormKind::ChangeNs(id) => {

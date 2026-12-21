@@ -15,8 +15,8 @@ use clap::{Parser, Subcommand};
 use serde_json::{Value, json};
 
 use crate::{
-    api::{Client, DEFAULT_BASE_URL, models::Service},
-    config::{Config, mask_key},
+    api::{Client, models::Service},
+    config::{Config, Site, mask_key},
 };
 
 #[derive(Parser)]
@@ -32,6 +32,14 @@ struct Cli {
         help = "API key (not saved to the config)"
     )]
     api_key: Option<String>,
+    #[arg(
+        long,
+        env = "AEZA_SITE",
+        global = true,
+        value_enum,
+        help = "Aeza site of the account (default: the profile's one)"
+    )]
+    site: Option<Site>,
     #[cfg(feature = "demo")]
     #[arg(long, env = "AZC_DEMO", help = "Open the dashboard on a made-up account, without a key and network")]
     demo: bool,
@@ -50,7 +58,7 @@ enum Cmd {
         #[arg(long, help = "Print JSON instead of a table")]
         json: bool,
     },
-    #[command(about = "Check for a newer version and print the command to rebuild it")]
+    #[command(about = "Check for a newer version and print the command to install it")]
     Update,
 }
 
@@ -84,10 +92,11 @@ fn main() -> Result<()> {
         return rt.block_on(tui::run(Config::demo(), config::DEFAULT_PROFILE.into(), Some("demo".into()), false));
     }
     let mut cfg = Config::load()?;
-    let base = cfg.base_url.clone().unwrap_or_else(|| DEFAULT_BASE_URL.to_string());
     let rt = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;
     let env_key = cli.api_key.map(|k| k.trim().to_string()).filter(|k| !k.is_empty());
     let profile = cli.profile.unwrap_or_else(|| cfg.default_profile_name());
+    cfg.forced_site = cli.site;
+    let base = cfg.api_url(&profile);
     let stored_or_env = |cfg: &Config| env_key.clone().or_else(|| cfg.api_key(&profile));
 
     match cli.cmd.unwrap_or(Cmd::Tui) {
@@ -99,13 +108,19 @@ fn main() -> Result<()> {
         Cmd::Auth(AuthCmd::Login) => {
             let key = match env_key {
                 Some(k) => k,
-                None => rpassword::prompt_password(format!("API key for profile «{profile}»: "))?.trim().to_string(),
+                None => rpassword::prompt_password(format!(
+                    "API key from {} for profile «{profile}»: ",
+                    cfg.site(&profile).panel()
+                ))?
+                .trim()
+                .to_string(),
             };
             if key.is_empty() {
                 bail!("the key is empty");
             }
             let acc = rt.block_on(Client::new(&base, &key)?.account()).context("checking the key")?;
             cfg.set_api_key(&profile, &key);
+            cfg.set_site(&profile, cfg.site(&profile));
             cfg.active_profile = Some(profile.clone());
             cfg.save()?;
             println!(
@@ -123,7 +138,7 @@ fn main() -> Result<()> {
             }
             for (name, p) in &cfg.profiles {
                 let mark = if *name == profile { "*" } else { " " };
-                println!("{mark} {name:<16} {}", mask_key(&p.api_key));
+                println!("{mark} {name:<16} {:<8} {}", cfg.site(name).host(), mask_key(&p.api_key));
             }
             if let Some(key) = stored_or_env(&cfg) {
                 match rt.block_on(Client::new(&base, &key)?.account()) {
@@ -153,10 +168,10 @@ fn main() -> Result<()> {
             let rel = rt.block_on(update::Updater::github()?.latest())?;
             if rel.is_newer_than(version::current()) {
                 println!(
-                    "update available: {} → {}\nrebuild from source:\n  {}",
+                    "update available: {} → {}\nto update, run:\n  {}",
                     version::VERSION,
                     rel.tag_name,
-                    rel.build_command()
+                    rel.update_command()
                 );
             } else {
                 println!("up to date {} ({})", version::VERSION, rel.tag_name);

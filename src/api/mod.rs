@@ -19,7 +19,6 @@ use models::{
     ServiceType, Session, SshKey, SystemAlert, TicketMessage, Tickets, Transaction, Vnc,
 };
 
-pub const DEFAULT_BASE_URL: &str = "https://my.aeza.net/api/v2";
 const PAGE: usize = 100;
 const MAX_PAGES: usize = 50;
 const RETRY_DELAYS: [Duration; 2] = [Duration::from_secs(1), Duration::from_secs(3)];

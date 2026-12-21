@@ -224,7 +224,7 @@ fn invoice_info(i: Invoice) -> OpOut {
         return if i.status == "performed" {
             OpOut::Done
         } else {
-            OpOut::Warn(format!("invoice #{} is created, but came without a payment link: see my.aeza.net", i.id))
+            OpOut::Warn(format!("invoice #{} is created, but came without a payment link: see the Aeza website", i.id))
         };
     }
     let mut info = Info::new(format!("Invoice #{}", i.id), rows).note("azc checks the payment itself and tells you");
@@ -427,7 +427,7 @@ fn autopay_config(app: &App) -> Option<&api::billing::AutopayConfig> {
 fn terms_lines(lines: &mut Vec<String>, consent: Option<&str>) {
     if let Some(url) = consent {
         lines.push("By confirming you accept Aeza's recurring payment terms:".into());
-        lines.push(if url.is_empty() { "see my.aeza.net → Finance".into() } else { url.into() });
+        lines.push(if url.is_empty() { "see Finance on the Aeza website".into() } else { url.into() });
     }
 }
 
