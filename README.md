@@ -11,6 +11,10 @@ One binary, no runtime. The layout is inspired by
 
 > azc is not affiliated with or endorsed by Aéza.
 
+> [!IMPORTANT]
+> azc connects to **aeza.net** by default. Keys from **aeza.ru** do not work until you
+> [switch the address](#aezaru).
+
 ## Features
 
 **Servers and other services**
@@ -93,6 +97,18 @@ azc auth status           # list profiles and check the key
 The config is `~/.config/azc-rs/config.toml` (`~/Library/Application Support/azc-rs/` on macOS,
 `%APPDATA%\azc-rs\` on Windows). It holds the key in plain text. On Linux and macOS it is readable
 only by you (mode 0600).
+
+### aeza.ru
+
+aeza.net and aeza.ru are separate sites with separate accounts and keys, but their API is the same.
+To use an aeza.ru account, put this line at the top of the config file:
+
+```toml
+base_url = "https://my.aeza.ru/api/v2"
+```
+
+The address applies to all profiles. This has not been tested with a real aeza.ru account, and some
+hints and links, including the referral link, still point to aeza.net.
 
 ## Command line
 

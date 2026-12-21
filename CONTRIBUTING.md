@@ -14,6 +14,20 @@ cargo run --features demo -- --demo
 
 Release binaries are built without this feature.
 
+## Branches and pull requests
+
+- Development is trunk-based. `main` is the only long-lived branch and is always ready to release.
+- Work in a short branch from the latest `main` and delete it when the work is merged or dropped.
+- One pull request solves one problem. Discuss large changes in an issue first.
+- Titles follow [Conventional Commits](https://www.conventionalcommits.org): `feat: add backup
+  schedule`, `fix: keep dates in narrow tables`. Pull requests are squashed, and the title becomes
+  the commit message.
+- Add user-visible changes to the `Unreleased` section of `CHANGELOG.md`.
+- If AI helped, name the tool. You are responsible for every line and answer the review yourself.
+- A screenshot from the demo mode is welcome when the interface changes, but not required.
+
+Instructions for AI agents are in [AGENTS.md](AGENTS.md).
+
 ## Before you open a pull request
 
 You need Rust 1.88 or newer. CI runs the same checks:
@@ -59,7 +73,8 @@ version `a647d5d6`.
 
 ## Releases (maintainers)
 
-1. Update `version` in `Cargo.toml` and add a section to `CHANGELOG.md`.
+1. Update `version` in `Cargo.toml` and `Cargo.lock`, and rename `Unreleased` in `CHANGELOG.md` to
+   `X.Y.Z - date`.
 2. Wait for green CI on `main`.
 3. Run the Release workflow by hand on `main`: without a tag it only builds and tests all platforms.
 4. Push an annotated tag: `git tag -a vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`. The workflow
