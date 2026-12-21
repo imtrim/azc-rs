@@ -97,6 +97,7 @@ pub enum Action {
     SwitchProfile(String),
     AddProfile,
     EditApiKey,
+    EditSite,
     CycleRefresh,
     Refresh,
     Help,
@@ -1193,12 +1194,13 @@ pub fn trigger(app: &mut App, action: Action) {
         },
         Action::SwitchProfile(name) => app.switch_profile(&name),
         Action::AddProfile => app.ask_api_key(false),
-        Action::EditApiKey => {
+        kind @ (Action::EditApiKey | Action::EditSite) => {
+            let start = if matches!(kind, Action::EditSite) { "site" } else { "key" };
             let mut f = api_key_form(app, false);
             if let Some(field) = f.fields.iter_mut().find(|f| f.key == "profile") {
                 field.value = app.profile.clone();
             }
-            f.cursor = 1;
+            f.cursor = f.fields.iter().position(|f| f.key == start).unwrap_or(0);
             app.overlay = Some(Overlay::Form(f));
         }
         Action::CycleRefresh => {

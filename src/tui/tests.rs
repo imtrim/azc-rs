@@ -1806,7 +1806,6 @@ async fn site_follows_the_profile() {
     super::settings::activate(&mut h.app, Setting::Site);
     let Some(Overlay::Form(f)) = &h.app.overlay else { panic!("no form") };
     assert_eq!((f.get("profile"), f.get("site")), ("default".into(), "net".into()));
-    h.key(KeyCode::Tab);
     h.key(KeyCode::Right);
     h.key(KeyCode::Tab);
     h.chars("ru-key-0123456789");
@@ -1820,5 +1819,12 @@ async fn site_follows_the_profile() {
     assert_eq!(h.app.site(), Site::Net);
     h.app.switch_profile("default");
     h.settle().await;
+    assert_eq!(h.app.site(), Site::Ru);
+
+    super::settings::activate(&mut h.app, Setting::ApiKey);
+    h.app.handle(Msg::Paste("new-key-0123456789".into()));
+    h.ctrl('s');
+    h.settle().await;
+    assert_eq!(h.app.cfg.api_key("default").as_deref(), Some("new-key-0123456789"));
     assert_eq!(h.app.site(), Site::Ru);
 }

@@ -188,7 +188,8 @@ pub fn activate(app: &mut App, s: Setting) {
             items.push(("+ Add profile".into(), Action::AddProfile));
             app.overlay = Some(Overlay::Menu(Menu { title: "Profiles".into(), items, cursor: 0 }));
         }
-        Setting::Site | Setting::ApiKey => actions::trigger(app, Action::EditApiKey),
+        Setting::Site => actions::trigger(app, Action::EditSite),
+        Setting::ApiKey => actions::trigger(app, Action::EditApiKey),
         Setting::AccountName => actions::trigger(app, Action::EditAccountName),
         Setting::AccountPassword => actions::trigger(app, Action::ChangeAccountPassword),
         Setting::Refresh => actions::trigger(app, Action::CycleRefresh),
