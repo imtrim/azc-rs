@@ -2,6 +2,13 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.1.0 - 2026-12-21
+
+- aeza.ru accounts: choose the site next to the API key or with `--site ru`. Every profile keeps its
+  own site, and hints and the referral link follow it
+- Settings show the site of the current profile
+- The update command matches the way azc was installed: `get.sh`, cargo or the release page
+
 ## 1.0.1 - 2026-12-21
 
 - The update check reads public releases and no longer looks for a GitHub token
