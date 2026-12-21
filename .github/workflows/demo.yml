@@ -13,8 +13,8 @@ env:
 jobs:
   build:
     name: azc with the demo account
-    runs-on: [self-hosted, linux, azc]
-    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -22,10 +22,12 @@ jobs:
       - name: Build
         run: |
           set -euo pipefail
-          export CARGO_TARGET_DIR="$RUNNER_WORKSPACE/target-release"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq musl-tools
+          export CC_x86_64_unknown_linux_musl=musl-gcc
           rustup toolchain install stable --profile minimal -t "$TARGET"
           cargo +stable build --release --locked --features demo --target "$TARGET"
-          cp "$CARGO_TARGET_DIR/$TARGET/release/azc" "$RUNNER_TEMP/azc-demo"
+          cp "target/$TARGET/release/azc" "$RUNNER_TEMP/azc-demo"
       - uses: actions/upload-artifact@v7
         with:
           name: azc-demo

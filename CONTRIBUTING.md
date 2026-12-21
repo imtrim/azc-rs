@@ -61,5 +61,6 @@ version `a647d5d6`.
 
 1. Update `version` in `Cargo.toml` and add a section to `CHANGELOG.md`.
 2. Wait for green CI on `main`.
-3. Push an annotated tag: `git tag -a vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`.
-4. Create the GitHub release for the tag. The Release workflow attaches the Linux binary.
+3. Run the Release workflow by hand on `main`: without a tag it only builds and tests all platforms.
+4. Push an annotated tag: `git tag -a vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`. The workflow
+   builds the binaries, creates the release with the notes from `CHANGELOG.md` and tries `get.sh`.

@@ -39,7 +39,7 @@ One binary, no runtime. The layout is inspired by
 
 ## Install
 
-**Prebuilt binary** (Linux x86_64, static):
+**Linux and macOS** (x86_64 and arm64):
 
 ```sh
 curl -fsSL https://imtrim.github.io/azc-rs/get.sh | sh
@@ -55,8 +55,16 @@ less get.sh
 sh get.sh
 ```
 
-You can also download the binary by hand from the
-[releases page](https://github.com/imtrim/azc-rs/releases/latest).
+**Windows** (x64, PowerShell):
+
+```powershell
+curl.exe -fL https://github.com/imtrim/azc-rs/releases/latest/download/azc-x86_64-pc-windows-msvc.exe -o azc.exe
+.\azc.exe
+```
+
+**By hand:** all binaries are on the [releases page](https://github.com/imtrim/azc-rs/releases/latest).
+They have no dependencies. The macOS and Windows ones are not signed, so the system may warn you if
+you download them with a browser.
 
 **From source** (Rust 1.88 or newer):
 
@@ -64,7 +72,8 @@ You can also download the binary by hand from the
 cargo install --locked --git https://github.com/imtrim/azc-rs
 ```
 
-Only Linux x86_64 is tested. Other systems may work when built from source.
+azc is developed on Linux. On macOS and Windows it is built and tested automatically but has seen
+little real use.
 
 Group icons need a [Nerd Font](https://www.nerdfonts.com). Without one, switch
 Settings → Icons to plain Unicode.
@@ -81,8 +90,9 @@ AEZA_API_KEY=... azc      # use a key without saving it
 azc auth status           # list profiles and check the key
 ```
 
-The config is `~/.config/azc-rs/config.toml` (`~/Library/Application Support/azc-rs/` on
-macOS). It holds the key in plain text and is readable only by you (mode 0600).
+The config is `~/.config/azc-rs/config.toml` (`~/Library/Application Support/azc-rs/` on macOS,
+`%APPDATA%\azc-rs\` on Windows). It holds the key in plain text. On Linux and macOS it is readable
+only by you (mode 0600).
 
 ## Command line
 

@@ -1,0 +1,15 @@
+# Changelog
+
+Versions follow [Semantic Versioning](https://semver.org).
+
+## 1.0.0 - 2026-12-21
+
+First public release.
+
+- Servers: status, resources, load charts, power, rescue mode, VNC, reinstall, backups, renewal
+- Domains and DNS records, ownership and delegation checks
+- Orders, plan upgrades, extra resources and IPv4, paid from the balance
+- Balance top-up with a payment link and QR code, auto top-up, referral withdrawals
+- Tickets with attachments, notifications, bonuses, SSH keys, API keys, sessions
+- Command palette, filter, vim keys, profiles, five themes, streamer mode
+- Binaries for Linux and macOS (x86_64 and arm64) and Windows (x64), and the `get.sh` installer

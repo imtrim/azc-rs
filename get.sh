@@ -1,10 +1,9 @@
 #!/bin/sh
-# Installs the latest azc release for Linux x86_64.
+# Installs the latest azc release on Linux and macOS (x86_64 and arm64).
 # AZC_INSTALL_DIR changes the target directory (default: ~/.local/bin).
 set -eu
 
 repo=imtrim/azc-rs
-asset=azc-x86_64-unknown-linux-musl
 tmp=
 
 fail() {
@@ -24,9 +23,27 @@ sha256() {
     fi | cut -d ' ' -f 1
 }
 
+target() {
+    os=$(uname -s)
+    arch=$(uname -m)
+    if [ "$os" = Darwin ] && [ "$(sysctl -n sysctl.proc_translated 2>/dev/null)" = 1 ]; then
+        arch=arm64
+    fi
+    case $arch in
+        x86_64 | amd64) cpu=x86_64 ;;
+        aarch64 | arm64) cpu=aarch64 ;;
+        *) cpu= ;;
+    esac
+    case $cpu:$os in
+        ?*:Linux) echo "$cpu-unknown-linux-musl" ;;
+        ?*:Darwin) echo "$cpu-apple-darwin" ;;
+        *:MINGW* | *:MSYS* | *:CYGWIN*) fail "on Windows download azc.exe: https://github.com/$repo#install" ;;
+        *) fail "there is no binary for $os $arch, build from source: https://github.com/$repo#install" ;;
+    esac
+}
+
 main() {
-    [ "$(uname -s)" = Linux ] && [ "$(uname -m)" = x86_64 ] ||
-        fail "there is no binary for $(uname -s) $(uname -m), build from source: https://github.com/$repo#install"
+    asset=azc-$(target)
     need curl
     need awk
     command -v sha256sum >/dev/null 2>&1 || need shasum
@@ -40,7 +57,7 @@ main() {
     case $tag in v[0-9]*) ;; *) fail "unexpected answer from GitHub" ;; esac
     printf '%s\n' "$expected" | grep -Eqx '[0-9a-f]{64}' || fail "GitHub has no SHA-256 for $asset $tag"
 
-    echo "azc $tag"
+    echo "azc $tag ($asset)"
     echo "release  https://github.com/$repo/releases/tag/$tag"
     echo "sha256   $expected"
 
