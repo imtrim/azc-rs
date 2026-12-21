@@ -80,3 +80,6 @@ version `a647d5d6`.
 3. Run the Release workflow by hand on `main`: without a tag it only builds and tests all platforms.
 4. Push an annotated tag: `git tag -a vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`. The workflow
    builds the binaries, creates the release with the notes from `CHANGELOG.md` and tries `get.sh`.
+
+Published releases and `v*` tags cannot be changed or replaced. To fix a release, publish a new
+version.
