@@ -1,0 +1,53 @@
+[package]
+name = "azc-rs"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Unofficial terminal dashboard (TUI) and CLI for managing Aéza services"
+repository = "https://github.com/imtrim/azc-rs"
+license = "MIT"
+readme = "README.md"
+keywords = ["aeza", "vps", "tui", "cli", "devops"]
+categories = ["command-line-utilities"]
+exclude = ["docs/", ".github/"]
+build = "build.rs"
+
+[[bin]]
+name = "azc"
+path = "src/main.rs"
+
+[features]
+demo = []
+
+[dependencies]
+anyhow = "1"
+base64 = "0.23"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+clap = { version = "4", features = ["derive", "env"] }
+dirs = "7"
+getrandom = "0.3"
+qrcode = { version = "0.15", default-features = false }
+ratatui = "0.30"
+reqwest = { version = "0.13", default-features = false, features = [
+  "rustls-no-provider",
+  "json",
+  "query",
+  "http2",
+  "charset",
+] }
+rpassword = "7"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+toml = "1"
+unicode-width = "0.2"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["net", "io-util"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

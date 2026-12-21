@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>azc: terminal dashboard for Aéza</title>
+<meta name="description" content="Unofficial terminal dashboard and CLI for managing Aéza servers, domains and billing.">
+<meta property="og:title" content="azc: terminal dashboard for Aéza">
+<meta property="og:description" content="Servers, domains, billing and support tickets without leaving the terminal.">
+<meta property="og:image" content="https://imtrim.github.io/azc-rs/tour.gif">
+<meta property="og:url" content="https://imtrim.github.io/azc-rs/">
+<meta name="theme-color" content="#1d2021">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23282828'/%3E%3Cpath d='M4 4l4 4-4 4' fill='none' stroke='%23fabd2f' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root { color-scheme: dark; --bg: #1d2021; --panel: #282828; --line: #665c54; --fg: #ebdbb2; --dim: #a89984; --yellow: #fabd2f; --green: #b8bb26; --blue: #83a598; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 ui-monospace, "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 20px 64px; }
+h1 { margin: 0; color: var(--yellow); font-size: 40px; line-height: 1.2; }
+h2 { margin: 48px 0 12px; color: var(--green); font-size: 18px; }
+p { margin: 12px 0; max-width: 68ch; }
+a { color: var(--blue); text-underline-offset: 3px; }
+.dim { color: var(--dim); }
+img { display: block; width: 100%; height: auto; margin: 32px 0 8px; border: 1px solid var(--line); border-radius: 8px; }
+.cmd { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+pre { flex: 1; min-width: 0; margin: 0; padding: 14px 16px; overflow-x: auto; font: inherit; }
+button { margin-right: 8px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font: inherit; cursor: pointer; }
+button:hover { border-color: var(--yellow); }
+:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+ul { margin: 12px 0; padding-left: 22px; }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--dim); font-size: 14px; }
+@media (max-width: 560px) { main { padding-top: 32px; } h1 { font-size: 32px; } body { font-size: 15px; } pre { white-space: pre-wrap; overflow-wrap: anywhere; } }
+</style>
+</head>
+<body>
+<main>
+<h1>azc</h1>
+<p>Manage Aéza servers, domains, billing and support tickets without leaving the terminal.</p>
+<div class="cmd"><pre id="install">curl -fsSL https://imtrim.github.io/azc-rs/get.sh | sh</pre><button type="button" hidden>Copy</button></div>
+<p class="dim">Linux x86_64. Installs to ~/.local/bin and checks the SHA-256 published on GitHub.</p>
+
+<img src="tour.gif" width="1243" height="725" alt="A tour of azc: overview, a server page with charts, ordering a server, DNS records, billing, a ticket and settings">
+<p class="dim">The recording uses a made-up account.</p>
+
+<h2>What it does</h2>
+<ul>
+<li>Servers: status, load charts, restart, rescue mode, reinstall, backups</li>
+<li>Domains and DNS records</li>
+<li>Orders, upgrades, renewals and top-ups with a QR code</li>
+<li>Tickets, SSH keys, API keys and sessions</li>
+</ul>
+
+<h2>Read the script first</h2>
+<div class="cmd"><pre>curl -fsSL https://imtrim.github.io/azc-rs/get.sh -o get.sh
+less get.sh
+sh get.sh</pre></div>
+<p>Or <a href="https://github.com/imtrim/azc-rs#install">build it from source</a> with Rust 1.88 or newer.</p>
+
+<h2>Start</h2>
+<p>Create an API key at <a href="https://my.aeza.net">my.aeza.net</a>, run <code>azc</code> and paste the key.</p>
+
+<footer>
+<a href="https://github.com/imtrim/azc-rs">Source code</a> · MIT license · azc is not affiliated with or endorsed by Aéza.
+</footer>
+</main>
+<script>
+const button = document.querySelector("button");
+if (navigator.clipboard) {
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById("install").textContent);
+      button.textContent = "Copied";
+    } catch {
+      button.textContent = "Failed";
+    }
+    setTimeout(() => { button.textContent = "Copy"; }, 1500);
+  });
+}
+</script>
+</body>
+</html>

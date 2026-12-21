@@ -1,0 +1,65 @@
+# Contributing
+
+Bug reports, ideas and pull requests are welcome. For anything larger than a small fix, please
+open an issue first so we can agree on the approach.
+
+## Try it without an account
+
+The `demo` feature replaces the network with a made-up account kept in memory. Buttons work,
+nothing is sent anywhere and your config is not touched:
+
+```sh
+cargo run --features demo -- --demo
+```
+
+Release binaries are built without this feature.
+
+## Before you open a pull request
+
+You need Rust 1.88 or newer. CI runs the same checks:
+
+```sh
+cargo fmt --all --check
+cargo clippy --all-targets --locked --features demo -- -D warnings
+cargo build --locked
+cargo test --locked --features demo
+```
+
+- Tests talk to a local mock server, never to the real API. Please add one for new behaviour.
+- Do not test paid actions on a real account unless you are ready to pay for them.
+- Text in the interface is in English.
+- Never commit API keys, real IP addresses, domains or account data. Use `*.invalid` names and
+  the documentation ranges (`203.0.113.0/24` and similar).
+
+## Layout
+
+```
+src/main.rs          command line
+src/config.rs        config file and profiles
+src/api/             API client, models, lenient decoding, errors
+src/tui/app.rs       state, data sources, auto-refresh
+src/tui/actions.rs   actions, forms, confirmations
+src/tui/pay.rs       orders, top-ups and other paid flows
+src/tui/detail.rs    detail pages
+src/tui/settings.rs  settings page
+src/tui/keys.rs      keyboard
+src/tui/ui/          drawing
+src/tui/tests.rs     TUI scenarios against the mock server
+src/demo.rs          made-up account (`demo` feature)
+src/update.rs        check for a new version
+```
+
+The client was written against the [Aéza API v2 docs](https://my.aeza.net/api/v2/docs),
+version `a647d5d6`.
+
+## The recording in the README
+
+`docs/demo/record.py` runs a demo build, presses the keys and saves an asciinema file, which
+[agg](https://github.com/asciinema/agg) turns into a GIF. The commands are at the top of the script.
+
+## Releases (maintainers)
+
+1. Update `version` in `Cargo.toml` and add a section to `CHANGELOG.md`.
+2. Wait for green CI on `main`.
+3. Push an annotated tag: `git tag -a vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`.
+4. Create the GitHub release for the tag. The Release workflow attaches the Linux binary.
