@@ -1594,6 +1594,9 @@ async fn auto_top_up_with_terms() {
     h.set("amount", "1000");
     h.submit().await;
     assert!(h.question().contains("https://io.aeza.net/legal/recurrent.pdf"));
+    h.key(KeyCode::Enter);
+    h.settle().await;
+    assert_eq!(h.mock.count("POST", "/billing/recurrent-payments/configure"), 0);
     h.yes().await;
     assert_eq!(
         h.mock.last("POST", "/consent").unwrap().json(),
@@ -1604,6 +1607,9 @@ async fn auto_top_up_with_terms() {
         json!({"paymentMethodId": "pm-1", "balanceAmountThreshold": 30000, "paymentAmount": 100000})
     );
     h.pay(PayAction::LinkMethod(crate::api::billing::CARD)).await;
+    h.key(KeyCode::Enter);
+    h.settle().await;
+    assert!(matches!(h.app.overlay, Some(Overlay::Confirm(_))));
     h.yes().await;
     assert!(h.screen().contains("https://bank.example.invalid/c"));
 }
@@ -1827,4 +1833,40 @@ async fn site_follows_the_profile() {
     h.settle().await;
     assert_eq!(h.app.cfg.api_key("default").as_deref(), Some("new-key-0123456789"));
     assert_eq!(h.app.site(), Site::Ru);
+}
+
+fn routes_without_prices(r: &Req, n: usize) -> (u16, String) {
+    match (r.method.as_str(), r.path.as_str()) {
+        ("GET", "/services/1/backups/price") => ok(&json!({})),
+        ("GET", "/services/1/prices") => ok(&json!({"prices": {}})),
+        ("GET", "/services/expiring") => {
+            ok(&json!({"items": [{"id": 1, "serviceName": "web-1", "paymentTerm": "month"}], "total": 1}))
+        }
+        _ => routes(r, n),
+    }
+}
+
+fn routes_with_price_errors(r: &Req, n: usize) -> (u16, String) {
+    match (r.method.as_str(), r.path.as_str()) {
+        ("GET", "/services/1/backups/price" | "/services/1/prices") => (400, r#"{"message": "no"}"#.into()),
+        _ => routes_without_prices(r, n),
+    }
+}
+
+#[tokio::test]
+async fn nothing_is_charged_without_a_price() {
+    for handler in [routes_without_prices, routes_with_price_errors] {
+        let mut h = harness(handler).await;
+        h.app.fetch(Source::Services);
+        h.app.fetch(Source::Expiring);
+        h.settle().await;
+        for action in [Action::Prolong(1), Action::SetBackups { id: 1, on: true }, Action::RenewExpiring] {
+            h.app.status = None;
+            actions::trigger(&mut h.app, action);
+            h.settle().await;
+            assert!(h.app.overlay.is_none(), "{:?}", h.app.status);
+            assert!(h.app.status.as_ref().is_some_and(|(t, ..)| t.contains("price")), "{:?}", h.app.status);
+        }
+        assert!(h.mock.requests().iter().all(|r| r.method == "GET"));
+    }
 }

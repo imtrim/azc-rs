@@ -910,6 +910,10 @@ pub fn trigger(app: &mut App, action: Action) {
                 app.log(Level::Info, "Nothing is expiring");
                 return;
             }
+            if let Some(e) = list.iter().find(|e| e.price <= 0.0) {
+                let text = format!("API gave no price for {}, renew the services one by one", e.service_name);
+                return app.log(Level::Error, text);
+            }
             let cur = app.currency();
             let total: f64 = list.iter().map(|e| e.price).sum();
             let items: Vec<(i64, String)> = list.iter().map(|e| (e.id, e.payment_term.clone())).collect();
@@ -1281,17 +1285,18 @@ pub fn open_reinstall_form(app: &mut App, id: i64, os: Vec<Choice>, recipes: Vec
     );
 }
 
+const NO_RENEWAL_PRICE: &str = "API gave no price for the renewal, nothing was charged";
+
 pub fn open_prolong_form(app: &mut App, id: i64, prices: Vec<(String, f64)>) {
+    if prices.is_empty() {
+        return app.log(Level::Error, NO_RENEWAL_PRICE);
+    }
     let cur = app.currency();
     let term = app.service_view(id).map(|s| s.payment_term.clone()).unwrap_or_default();
-    let mut opts: Vec<Choice> = prices
+    let opts: Vec<Choice> = prices
         .iter()
         .map(|(t, p)| Choice::new(t.clone(), format!("{} — {}", term_label(t), money(*p, &cur))))
         .collect();
-    if opts.is_empty() {
-        let t = if term.is_empty() { "month".to_string() } else { term.clone() };
-        opts.push(Choice::new(t.clone(), term_label(&t)));
-    }
     let idx = opts.iter().position(|o| o.value == term).unwrap_or(0);
     form(
         app,
@@ -1404,11 +1409,10 @@ pub fn open_ticket_form(app: &mut App, service: Option<i64>, categories: Vec<Cho
 
 pub fn confirm_backups_on(app: &mut App, id: i64, price: Option<f64>) {
     let name = app.service_name(id);
-    let cur = app.currency();
-    let line = price.map_or_else(
-        || "The price is charged from the balance.".to_string(),
-        |p| format!("Charged from balance: {}", money(p, &cur)),
-    );
+    let Some(price) = price else {
+        return app.log(Level::Error, "API gave no price for backups, nothing was enabled");
+    };
+    let line = format!("Charged from balance: {}", money(price, &app.currency()));
     confirm(app, format!("Enable backups on {name}?"), vec![line], false, None, Op::SetBackups { id, on: true });
 }
 
@@ -1508,13 +1512,13 @@ pub fn submit_form(app: &mut App) {
             let term = f.get("term");
             let count = num(&f, "count").unwrap_or(1).clamp(1, 1000) as u32;
             let cur = app.currency();
-            let total = prices.iter().find(|(t, _)| *t == term).map(|(_, p)| p * f64::from(count));
-            let mut lines = vec![format!("Term: {count} × {}", term_label(&term))];
-            if let Some(t) = total {
-                lines.push(format!("Charged from balance: {}", money(t, &cur)));
-            } else {
-                lines.push("The amount is charged from the balance.".into());
-            }
+            let Some((_, price)) = prices.iter().find(|(t, _)| *t == term) else {
+                return app.log(Level::Error, NO_RENEWAL_PRICE);
+            };
+            let lines = vec![
+                format!("Term: {count} × {}", term_label(&term)),
+                format!("Charged from balance: {}", money(price * f64::from(count), &cur)),
+            ];
             let name = app.service_name(id);
             confirm(app, format!("Renew {name}?"), lines, false, None, Op::Prolong { id, term, count });
         }

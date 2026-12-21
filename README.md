@@ -204,7 +204,7 @@ In forms: `Tab` moves between fields, `←→` and space choose, `Ctrl+S` submit
 - Anything that changes a server asks for confirmation. Reinstalling, restoring a backup and
   deleting also ask you to type the service name.
 - Purchases are paid from the account balance. The price is always shown first, and only `y`
-  confirms.
+  confirms. Auto top-up and linking a card also need `y`. Without a price from Aéza nothing is bought.
 - A failed purchase is never repeated automatically.
 - azc never asks for card details: you pay on the payment page.
 

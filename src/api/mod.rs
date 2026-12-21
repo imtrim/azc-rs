@@ -61,6 +61,7 @@ impl Client {
             .user_agent(concat!("azc-rs/", env!("CARGO_PKG_VERSION")))
             .connect_timeout(Duration::from_secs(10))
             .timeout(Duration::from_secs(45))
+            .redirect(reqwest::redirect::Policy::none())
             .build()
             .map_err(|e| ApiError::from_reqwest(&e))?;
         Ok(Self {

@@ -6,6 +6,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 - aeza.ru accounts: choose the site next to the API key or with `--site ru`. Every profile keeps its
   own site, and hints and the referral link follow it
+- Renewals and backups stop with an error when the API gives no price
+- Auto top-up and linking a payment method are confirmed only with `y`
+- The API key is never sent along a redirect
 - Settings show the site of the current profile
 - The update command matches the way azc was installed: `get.sh`, cargo or the release page
 

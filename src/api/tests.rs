@@ -82,6 +82,15 @@ async fn gives_up_after_retries() {
 }
 
 #[tokio::test]
+async fn key_does_not_follow_redirects() {
+    let other = Mock::start(|_, _| ok(&json!({}))).await;
+    let target = format!("{}/accounts/me", other.url);
+    let m = Mock::start(move |_, _| (302, target.clone())).await;
+    assert!(matches!(client(&m).account().await, Err(ApiError::Api { status: 302, .. })));
+    assert!(other.requests().is_empty());
+}
+
+#[tokio::test]
 async fn never_retries_mutations() {
     let m = Mock::start(|_, _| (504, String::new())).await;
     assert!(client(&m).ctl(5, "restart", false).await.is_err());

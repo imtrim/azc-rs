@@ -154,6 +154,8 @@ impl PayOp {
                 | Self::AddResources { .. }
                 | Self::BuyIp { .. }
                 | Self::ReplaceIp { .. }
+                | Self::Autopay { .. }
+                | Self::LinkMethod { .. }
                 | Self::Withdraw { .. }
         )
     }

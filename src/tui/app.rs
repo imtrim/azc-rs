@@ -960,11 +960,10 @@ impl App {
             }
             Msg::Prices(id, r) => {
                 if self.take_loading(Wait::Prices(id)) {
-                    let prices = r.unwrap_or_else(|err| {
-                        self.log(Level::Warn, format!("prices: {err}"));
-                        Vec::new()
-                    });
-                    actions::open_prolong_form(self, id, prices);
+                    match r {
+                        Ok(prices) => actions::open_prolong_form(self, id, prices),
+                        Err(err) => self.log(Level::Error, format!("prices: {err}")),
+                    }
                 }
             }
             Msg::Categories(service, r) => {
@@ -978,11 +977,10 @@ impl App {
             }
             Msg::BackupsPrice(id, r) => {
                 if self.take_loading(Wait::BackupsPrice(id)) {
-                    let price = r.unwrap_or_else(|err| {
-                        self.log(Level::Warn, format!("backup price: {err}"));
-                        None
-                    });
-                    actions::confirm_backups_on(self, id, price);
+                    match r {
+                        Ok(price) => actions::confirm_backups_on(self, id, price),
+                        Err(err) => self.log(Level::Error, format!("backup price: {err}")),
+                    }
                 }
             }
             Msg::Step(n, r) => {
