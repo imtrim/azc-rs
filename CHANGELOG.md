@@ -2,8 +2,10 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 1.0.1 - 2026-12-21
 
+- The update check reads public releases and no longer looks for a GitHub token
+- README explains how to use azc with aeza.ru
 - Renewals and paid backups are confirmed only with `y`, like other purchases
 
 ## 1.0.0 - 2026-12-21
