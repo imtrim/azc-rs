@@ -399,7 +399,7 @@ fn overlay_key(app: &mut App, k: KeyEvent) {
         },
         Some(Overlay::Confirm(c)) => match k.code {
             KeyCode::Char('q') if c.op.is_none() => actions::accept_confirm(app),
-            KeyCode::Enter if matches!(&c.op, Some(Op::Pay(p)) if p.moves_money()) => {}
+            KeyCode::Enter if c.op.as_ref().is_some_and(Op::moves_money) => {}
             KeyCode::Char('y' | 'Y') | KeyCode::Enter => actions::accept_confirm(app),
             KeyCode::Char('n' | 'N' | 'q') | KeyCode::Esc => app.overlay = None,
             _ => {}

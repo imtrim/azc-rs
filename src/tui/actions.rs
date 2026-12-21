@@ -299,6 +299,14 @@ pub enum FormKind {
 }
 
 impl Op {
+    pub const fn moves_money(&self) -> bool {
+        match self {
+            Self::Prolong { .. } | Self::BulkProlong(_) | Self::SetBackups { on: true, .. } => true,
+            Self::Pay(p) => p.moves_money(),
+            _ => false,
+        }
+    }
+
     fn label(&self) -> String {
         let s = match self {
             Self::Ctl { kind: Ctl::Restart, .. } => "Restart",
@@ -531,7 +539,7 @@ pub fn run_op(app: &mut App, op: Op) {
     }
     let label = op.label();
     let after = op.after();
-    let money = matches!(op, Op::Prolong { .. } | Op::BulkProlong(_)) || matches!(&op, Op::Pay(p) if p.moves_money());
+    let money = op.moves_money();
     app.log(Level::Info, format!("{label}… sent"));
     app.spawn(move |c| async move {
         let result = op.run(c).await.map_err(|e| {

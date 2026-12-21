@@ -2,6 +2,10 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- Renewals and paid backups are confirmed only with `y`, like other purchases
+
 ## 1.0.0 - 2026-12-21
 
 First public release.

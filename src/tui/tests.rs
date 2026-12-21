@@ -1760,3 +1760,36 @@ async fn narrow_tables_keep_names_and_dates() {
     let wide = h.screen_sized(190, 40);
     assert!(wide.contains("14 900.00") && wide.contains("Loc") && wide.contains(" d ↻"), "{wide}");
 }
+
+#[tokio::test]
+async fn enter_never_confirms_a_charge() {
+    let mut h = harness(routes).await;
+    h.app.fetch(Source::Services);
+    h.app.fetch(Source::Expiring);
+    h.settle().await;
+    actions::trigger(&mut h.app, Action::Prolong(1));
+    h.settle().await;
+    h.ctrl('s');
+    h.settle().await;
+    h.key(KeyCode::Enter);
+    h.settle().await;
+    assert!(matches!(h.app.overlay, Some(Overlay::Confirm(_))), "{:?}", h.app.status);
+    assert_eq!(h.mock.count("POST", "/services/1/prolong"), 0);
+    h.yes().await;
+    assert_eq!(h.mock.count("POST", "/services/1/prolong"), 1);
+
+    actions::trigger(&mut h.app, Action::RenewExpiring);
+    h.settle().await;
+    h.key(KeyCode::Enter);
+    h.settle().await;
+    assert_eq!(h.mock.count("POST", "/services/prolong/bulk"), 0);
+    h.key(KeyCode::Esc);
+
+    actions::trigger(&mut h.app, Action::SetBackups { id: 1, on: true });
+    h.settle().await;
+    h.key(KeyCode::Enter);
+    h.settle().await;
+    assert_eq!(h.mock.count("POST", "/services/1/backups/enable"), 0);
+    h.yes().await;
+    assert_eq!(h.mock.count("POST", "/services/1/backups/enable"), 1);
+}
