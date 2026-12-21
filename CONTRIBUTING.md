@@ -26,7 +26,8 @@ Release binaries are built without this feature.
 - If AI helped, name the tool. You are responsible for every line and answer the review yourself.
 - A screenshot from the demo mode is welcome when the interface changes, but not required.
 
-Instructions for AI agents are in [AGENTS.md](AGENTS.md).
+Please follow the [code of conduct](CODE_OF_CONDUCT.md). What to check in the interface is in
+[ACCESSIBILITY.md](ACCESSIBILITY.md), and instructions for AI agents are in [AGENTS.md](AGENTS.md).
 
 ## Before you open a pull request
 

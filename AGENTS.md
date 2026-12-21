@@ -81,6 +81,8 @@ Development is trunk-based:
 
 - All text is in English, short and plain. The header says "Aéza".
 - Icons belong to sidebar groups. Tabs have only a dot.
+- aeza.net and aeza.ru share one API. Take hosts and links from `Site`, never hard-code them.
+- Never show a state by color alone. See [ACCESSIBILITY.md](ACCESSIBILITY.md).
 - Everything must work from the keyboard. Add new keys to the help screen and the README.
 - Tables must stay readable at 80 columns: hide less important columns, do not cut names, IP
   addresses and dates.

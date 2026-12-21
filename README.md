@@ -1,19 +1,35 @@
-# azc
+<div align="center">
 
-An unofficial terminal dashboard (TUI) and small CLI for managing
-[Aéza](https://aeza.net) services through their [API v2](https://my.aeza.net/api/v2/docs).
-One binary, no runtime. The layout is inspired by
-[twc-rs](https://github.com/RAprogramm/twc-rs).
+<img src="docs/logo.svg" alt="azc" width="330">
+
+**Manage your Aéza servers, domains and billing without leaving the terminal**
+
+[![CI](https://github.com/imtrim/azc-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/imtrim/azc-rs/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/imtrim/azc-rs?color=fe8019)](https://github.com/imtrim/azc-rs/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/imtrim/azc-rs/total?color=b8bb26)](https://github.com/imtrim/azc-rs/releases)
+[![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-d3869b?logo=rust)](Cargo.toml)
+[![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-83a598)](#install)
+[![License: MIT](https://img.shields.io/github/license/imtrim/azc-rs?color=fabd2f)](LICENSE)
+
+[Install](#install) · [Features](#features) · [Status](#status) · [Keys](#keys) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 ![azc: overview, a server, an order, billing, a ticket and settings](docs/demo/tour.gif)
 
 *The recording uses a made-up account.*
 
-> azc is not affiliated with or endorsed by Aéza.
+</div>
 
-> [!IMPORTANT]
-> azc connects to **aeza.net** by default. Keys from **aeza.ru** do not work until you
-> [switch the address](#aezaru).
+azc is an unofficial terminal dashboard (TUI) and small CLI for [Aéza](https://aeza.net), built on
+their [API v2](https://my.aeza.net/api/v2/docs). It is one binary with no runtime. The layout is
+inspired by [twc-rs](https://github.com/RAprogramm/twc-rs).
+
+```sh
+curl -fsSL https://imtrim.github.io/azc-rs/get.sh | sh
+```
+
+> [!NOTE]
+> azc is not affiliated with or endorsed by Aéza. It connects to **aeza.net** by default. For an
+> **aeza.ru** account [choose the site](#aezaru) together with the key.
 
 ## Features
 
@@ -40,6 +56,42 @@ One binary, no runtime. The layout is inspired by
 - Several accounts (profiles) and five themes
 - Streamer mode that hides names, money, IPs, domains and keys
 - Copying works over SSH and in tmux (OSC 52)
+
+## Status
+
+What azc covers in the [Aéza API v2](https://my.aeza.net/api/v2/docs):
+
+| | TUI | CLI |
+| --- | --- | --- |
+| Service list and details | ✅ Yes | 🚧 List only |
+| Power, rescue mode, VNC, password, OS reinstall | ✅ Yes | 📋 Planned |
+| CPU and RAM charts | ✅ Yes | ➖ No |
+| Backups and their schedule | ✅ Yes | 📋 Planned |
+| Renewal and auto-renewal | ✅ Yes | 📋 Planned |
+| IPv4, PTR records | ✅ Yes | 📋 Planned |
+| Orders, plan upgrades, extra resources | ✅ Yes | ➖ No |
+| Domains and DNS records | ✅ Yes | 📋 Planned |
+| Domain registration | 📋 Planned | ➖ No |
+| Balance and transactions | ✅ Yes | 📋 Planned |
+| Top-ups, auto top-up, saved payment methods | ✅ Yes | ➖ No |
+| Bonuses, promo codes, referral program, withdrawals | ✅ Yes | ➖ No |
+| Support tickets with attachments | ✅ Yes | ➖ No |
+| Notifications | ✅ Yes | ➖ No |
+| SSH keys | ✅ Yes | 📋 Planned |
+| Aéza API keys and sessions | ✅ Yes | ➖ No |
+| Several accounts (profiles) | ✅ Yes | ✅ Yes |
+| aeza.ru accounts | 🚧 Needs testing | 🚧 Needs testing |
+| WAF and CDN | 📋 Planned | ➖ No |
+| VPN profiles | 📋 Planned | ➖ No |
+| Phone number, sign-in with other services, newsletters | 📋 Planned | ➖ No |
+| Turning 2FA on or off | ➖ No | ➖ No |
+| Gifts, tips, company accounts | ➖ No | ➖ No |
+
+🚧 is in progress, 📋 is planned without a date, ➖ is not planned.
+
+azc is young. Parts of the API are documented loosely, and orders, top-ups and withdrawals have so
+far been tested only against a mock server, so start with small amounts. If something looks wrong or
+is missing, please [open an issue](https://github.com/imtrim/azc-rs/issues/new/choose).
 
 ## Install
 
@@ -84,7 +136,8 @@ Settings → Icons to plain Unicode.
 
 ## API key
 
-Create a key in the API section of [my.aeza.net](https://my.aeza.net), then use any of these:
+Create a key in the API section of [my.aeza.net](https://my.aeza.net) or
+[my.aeza.ru](https://my.aeza.ru), then use any of these:
 
 ```sh
 azc                       # asks for the key on the first run
@@ -101,14 +154,16 @@ only by you (mode 0600).
 ### aeza.ru
 
 aeza.net and aeza.ru are separate sites with separate accounts and keys, but their API is the same.
-To use an aeza.ru account, put this line at the top of the config file:
+Choose the site next to the key in the dashboard, or name it in the command line:
 
-```toml
-base_url = "https://my.aeza.ru/api/v2"
+```sh
+azc --site ru auth login          # save an aeza.ru key
+azc -p ru --site ru auth login    # keep it in a separate profile
+AEZA_SITE=ru AEZA_API_KEY=... azc # use a key without saving it
 ```
 
-The address applies to all profiles. This has not been tested with a real aeza.ru account, and some
-hints and links, including the referral link, still point to aeza.net.
+Every profile remembers its site. aeza.ru has not been tested with a real account yet, so please
+[report](https://github.com/imtrim/azc-rs/issues) anything that looks wrong.
 
 ## Command line
 
@@ -116,7 +171,7 @@ hints and links, including the referral link, still point to aeza.net.
 azc                  # dashboard
 azc services         # table of services
 azc services --json  # the same as JSON
-azc update           # check for a new version
+azc update           # check for a new version and print the command to install it
 azc --version        # version, commit and target
 ```
 
@@ -152,12 +207,6 @@ In forms: `Tab` moves between fields, `←→` and space choose, `Ctrl+S` submit
   confirms.
 - A failed purchase is never repeated automatically.
 - azc never asks for card details: you pay on the payment page.
-
-## Status
-
-azc is young. Parts of the API are documented loosely, and orders, top-ups and withdrawals have
-so far been tested only against a mock server, so start with small amounts. If something looks
-wrong, please [open an issue](https://github.com/imtrim/azc-rs/issues).
 
 ## Contributing
 

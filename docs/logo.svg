@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="150" viewBox="0 0 440 150" role="img" aria-label="azc in a terminal window">
+  <rect x="1" y="1" width="438" height="148" rx="12" fill="#1d2021" stroke="#665c54" stroke-width="2"/>
+  <circle cx="24" cy="22" r="6" fill="#fb4934"/>
+  <circle cx="44" cy="22" r="6" fill="#fabd2f"/>
+  <circle cx="64" cy="22" r="6" fill="#b8bb26"/>
+  <g transform="translate(25 0)" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M44 66 L68 87 L44 108" stroke="#fe8019"/>
+    <g stroke="#ebdbb2">
+      <circle cx="131" cy="87" r="21"/>
+      <path d="M152 66 V108"/>
+      <path d="M188 66 H226 L188 108 H226"/>
+      <path d="M298 72 A21 21 0 1 0 298 102"/>
+    </g>
+  </g>
+  <rect x="351" y="61" width="26" height="52" fill="#b8bb26"/>
+</svg>

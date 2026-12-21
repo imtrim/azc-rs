@@ -1,0 +1,28 @@
+name: Accessibility problem
+description: Something is hard or impossible to use
+labels: [accessibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You do not have to explain why you need it. Please remove API keys, IP addresses and domains.
+  - type: textarea
+    id: barrier
+    attributes:
+      label: What were you trying to do, and what got in the way
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: System, terminal and assistive technology
+      placeholder: Windows 11, Windows Terminal, NVDA
+  - type: textarea
+    id: version
+    attributes:
+      label: Output of `azc --version`
+      render: text
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
