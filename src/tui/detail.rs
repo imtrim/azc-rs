@@ -173,7 +173,7 @@ pub fn build(app: &App, width: usize) -> Option<Model> {
     };
     let notice = notice_rows(app, slots, width.saturating_sub(6));
     if !notice.is_empty() {
-        m.sections.insert(0, Section { title: "Aeza notice".into(), rows: notice });
+        m.sections.insert(0, Section { title: "Aéza notice".into(), rows: notice });
     }
     m.collapsible = !app.detail_wide;
     m.open = d.actions_open;
@@ -512,7 +512,7 @@ fn domain(app: &App, id: i64) -> Model {
         }
         let ns = app.data.nameservers.list();
         if !ns.is_empty() {
-            info.push(Row::copy("Aeza NS", ns.join(", ")));
+            info.push(Row::copy("Aéza NS", ns.join(", ")));
         }
         info.push(Row::new("Added", fmt_dt(&d.created_at)));
     }

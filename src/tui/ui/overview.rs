@@ -63,7 +63,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, p: &Palette) {
     let notes = Card::lines("Latest notifications", p.header, notification_lines(app, p, usize::from(w)));
     let account = Card::lines("Account", Group::Account.color(p), account_lines(app, p));
     let notice_lines = notice_lines(app, p, usize::from(w).saturating_sub(4));
-    let notices = (!notice_lines.is_empty()).then(|| Card::lines("Aeza notices", p.error, notice_lines));
+    let notices = (!notice_lines.is_empty()).then(|| Card::lines("Aéza notices", p.error, notice_lines));
     let tasks = task_lines(app, p);
     let tasks = (!tasks.is_empty()).then(|| Card::lines("Tasks in progress", p.accent, tasks));
 

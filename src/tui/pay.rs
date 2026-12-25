@@ -226,7 +226,7 @@ fn invoice_info(i: Invoice) -> OpOut {
         return if i.status == "performed" {
             OpOut::Done
         } else {
-            OpOut::Warn(format!("invoice #{} is created, but came without a payment link: see the Aeza website", i.id))
+            OpOut::Warn(format!("invoice #{} is created, but came without a payment link: see the Aéza website", i.id))
         };
     }
     let mut info = Info::new(format!("Invoice #{}", i.id), rows).note("azc checks the payment itself and tells you");
@@ -428,8 +428,8 @@ fn autopay_config(app: &App) -> Option<&api::billing::AutopayConfig> {
 
 fn terms_lines(lines: &mut Vec<String>, consent: Option<&str>) {
     if let Some(url) = consent {
-        lines.push("By confirming you accept Aeza's recurring payment terms:".into());
-        lines.push(if url.is_empty() { "see Finance on the Aeza website".into() } else { url.into() });
+        lines.push("By confirming you accept Aéza's recurring payment terms:".into());
+        lines.push(if url.is_empty() { "see Finance on the Aéza website".into() } else { url.into() });
     }
 }
 
@@ -690,7 +690,7 @@ fn submit_autopay(app: &mut App, f: Form<FormKind>) {
     let show = |v: i64| money(v as f64 / 100.0, &cur);
     let consent = app.data.autopay.data.as_ref().and_then(|a| a.consent.clone());
     let mut lines = vec![
-        format!("When the balance drops below {}, Aeza charges", show(threshold)),
+        format!("When the balance drops below {}, Aéza charges", show(threshold)),
         format!("{} from {name},", show(amount)),
         "once a day until the balance is above that level.".into(),
     ];

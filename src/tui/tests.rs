@@ -1122,13 +1122,13 @@ async fn aeza_notices() {
     let req = h.mock.last("GET", "/system/alerts").unwrap();
     assert!(req.query.contains("home") && req.query.contains("support"), "{}", req.query);
     let screen = h.screen();
-    for needle in ["Aeza notices", "Maintenance in Vienna", "Router works on 22 Dec"] {
+    for needle in ["Aéza notices", "Maintenance in Vienna", "Router works on 22 Dec"] {
         assert!(screen.contains(needle), "{needle}\n{screen}");
     }
     assert!(!screen.contains("Promo") && !screen.contains("nodata"), "{screen}");
     h.app.open_detail(DetailKind::Service(1));
     h.settle().await;
-    assert!(h.screen().contains("Aeza notice"));
+    assert!(h.screen().contains("Aéza notice"));
     h.app.open_detail(DetailKind::Ticket(11));
     h.settle().await;
     assert!(!h.screen().contains("Maintenance in Vienna"));

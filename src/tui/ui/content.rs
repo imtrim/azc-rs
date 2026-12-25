@@ -394,7 +394,7 @@ fn added_rows(app: &App, p: &Palette) -> Vec<Vec<Col>> {
 }
 
 fn purchased_domains(f: &mut Frame, area: Rect, app: &mut App, p: &Palette) {
-    let empty = "No domains bought through Aeza";
+    let empty = "No domains bought through Aéza";
     if placeholder(f, area, app, p, &app.data.services, app.items().is_empty(), empty) {
         return;
     }

@@ -126,8 +126,10 @@ you download them with a browser.
 **From source** (Rust 1.88 or newer):
 
 ```sh
-cargo install --locked --git https://github.com/imtrim/azc-rs
+cargo install --locked --git https://github.com/imtrim/azc-rs --tag v1.2.0
 ```
+
+Without `--tag` it builds the latest code from `main` instead of a release.
 
 azc is developed on Linux. On macOS and Windows it is built and tested automatically but has seen
 little real use.
@@ -236,8 +238,11 @@ In forms: `Tab` moves between fields, `←→` and space choose, `Ctrl+S` submit
 
 ## Safety
 
-- Anything that changes a server asks for confirmation. Reinstalling, restoring a backup and
-  deleting also ask you to type the service name.
+- Restarting, powering off, rescue mode, a new root password, deleting a backup, a DNS record or an
+  SSH key and other changes ask y/N first. Powering on and switching auto-renewal happen right away.
+- Reinstalling, restoring a backup and deleting a service, a domain or an API key ask you to type
+  its name.
+- The command line asks the same questions in the terminal. `--yes` answers them for scripts.
 - Purchases are paid from the account balance. The price is always shown first, and only `y`
   confirms. Auto top-up and linking a card also need `y`. Without a price from Aéza nothing is bought.
 - A failed purchase is never repeated automatically.

@@ -857,7 +857,7 @@ pub fn trigger(app: &mut App, action: Action) {
                 app.fetch(Source::Nameservers);
             }
             let start = if current.is_empty() { aeza.clone() } else { current };
-            let hint = if aeza.is_empty() { String::new() } else { format!("Aeza: {}", aeza.join(", ")) };
+            let hint = if aeza.is_empty() { String::new() } else { format!("Aéza: {}", aeza.join(", ")) };
             let mut fields: Vec<Field> = (0..4)
                 .map(|i| {
                     let key = ["ns1", "ns2", "ns3", "ns4"][i];
@@ -1241,7 +1241,7 @@ fn find_record(app: &App, domain: i64, record: i64) -> Option<&DnsRecord> {
 
 pub fn api_key_form(app: &App, first_run: bool) -> Form<FormKind> {
     let profile = if first_run { app.profile.clone() } else { String::new() };
-    let title = if first_run { "Welcome! An Aeza API key is needed" } else { "Profile and API key" };
+    let title = if first_run { "Welcome! An Aéza API key is needed" } else { "Profile and API key" };
     let sites: Vec<Choice> = Site::ALL.iter().map(|s| Choice::new(s.code(), s.host())).collect();
     let current = app.site();
     let idx = Site::ALL.iter().position(|s| *s == current).unwrap_or(0);
@@ -1434,7 +1434,7 @@ pub fn domain_steps(d: &Domain, ns: &[String]) -> Info {
         rows.push(InfoRow::new("2. Nameservers", ns.join(", ")));
     }
     Info::new(format!("Domain {} added", d.name), rows)
-        .note("Add the TXT record at the current DNS host, then Verify; after that point NS to Aeza")
+        .note("Add the TXT record at the current DNS host, then Verify; after that point NS to Aéza")
 }
 
 const IN_USE_NOTE: &str = "If azc uses this key, it loses access too.";

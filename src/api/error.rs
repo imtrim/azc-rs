@@ -104,7 +104,7 @@ impl fmt::Display for ApiError {
             Self::Api { status, code, message } if code.is_empty() => {
                 let starts_with_status = message.starts_with(&status.to_string());
                 if *status >= 500 {
-                    let what = "Aeza API is temporarily unavailable";
+                    let what = "Aéza API is temporarily unavailable";
                     match (starts_with_status, message.is_empty()) {
                         (true, _) => write!(f, "{what} ({message})"),
                         (_, true) => write!(f, "{what} (HTTP {status})"),
@@ -184,10 +184,10 @@ mod tests {
         assert!(api(401, "not_auth", "").to_string().starts_with("API key rejected"));
         assert_eq!(
             api(504, "", "504 Gateway Time-out").to_string(),
-            "Aeza API is temporarily unavailable (504 Gateway Time-out)"
+            "Aéza API is temporarily unavailable (504 Gateway Time-out)"
         );
-        assert_eq!(api(503, "", "").to_string(), "Aeza API is temporarily unavailable (HTTP 503)");
-        assert_eq!(api(500, "", "boom").to_string(), "Aeza API is temporarily unavailable (HTTP 500: boom)");
+        assert_eq!(api(503, "", "").to_string(), "Aéza API is temporarily unavailable (HTTP 503)");
+        assert_eq!(api(500, "", "boom").to_string(), "Aéza API is temporarily unavailable (HTTP 500: boom)");
         assert_eq!(api(404, "", "404 Not Found").to_string(), "404 Not Found");
         assert_eq!(api(418, "", "").to_string(), "HTTP 418");
         assert_eq!(api(400, "", "bad").to_string(), "bad (HTTP 400)");
