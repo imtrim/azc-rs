@@ -41,6 +41,7 @@ pub struct Cli {
         long,
         env = "AEZA_SITE",
         global = true,
+        hide_env_values = true,
         value_enum,
         help = "Aéza site of the account (default: the profile's one)"
     )]
