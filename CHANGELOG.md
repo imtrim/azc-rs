@@ -2,7 +2,7 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 1.2.1 - 2026-12-25
 
 - Aéza is spelled the same way everywhere in the interface
 - README describes exactly which actions ask first and which ask for the name; SECURITY.md covers

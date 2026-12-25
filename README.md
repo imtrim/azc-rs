@@ -126,7 +126,7 @@ you download them with a browser.
 **From source** (Rust 1.88 or newer):
 
 ```sh
-cargo install --locked --git https://github.com/imtrim/azc-rs --tag v1.2.0
+cargo install --locked --git https://github.com/imtrim/azc-rs --tag v1.2.1
 ```
 
 Without `--tag` it builds the latest code from `main` instead of a release.
