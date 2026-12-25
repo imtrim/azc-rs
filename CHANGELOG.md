@@ -2,7 +2,7 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 1.2.0 - 2026-12-25
 
 - Command line: service details and control (power, rescue, VNC, root password, OS reinstall,
   renewal, auto-renewal, deletion), backups and their schedule, IPv4 and PTR, domains and DNS
