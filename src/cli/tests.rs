@@ -313,7 +313,7 @@ fn completions_and_manual() {
     let mut out = Vec::new();
     man_page(&mut out).unwrap();
     let text = String::from_utf8(out).unwrap();
-    for needle in [".TH azc 1", "azc backup schedule", "ENVIRONMENT", "AEZA_API_KEY", "EXAMPLES", "--yes"] {
+    for needle in [".TH azc 1", "azc backup schedule", "ENVIRONMENT", "AEZA_API_KEY", "EXAMPLES", r"\-\-yes"] {
         assert!(text.contains(needle), "{needle} missing");
     }
 }
