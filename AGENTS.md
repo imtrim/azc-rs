@@ -8,10 +8,11 @@ It works with real servers and real money, so be careful with anything that send
 ```sh
 cargo fmt --all --check
 cargo clippy --all-targets --locked --features demo -- -D warnings
+cargo +1.88.0 check --locked --all-targets --features demo
 cargo test --locked --features demo
 ```
 
-- All three must pass. Rust 1.88 is the minimum version.
+- All four must pass. Rust 1.88 is the minimum version, and CI checks it.
 - Do not claim that something works if you have not run it. Say what was not checked.
 
 ## Never

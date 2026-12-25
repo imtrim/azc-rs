@@ -36,6 +36,7 @@ You need Rust 1.88 or newer. CI runs the same checks:
 ```sh
 cargo fmt --all --check
 cargo clippy --all-targets --locked --features demo -- -D warnings
+cargo +1.88.0 check --locked --all-targets --features demo
 cargo build --locked
 cargo test --locked --features demo
 ```
@@ -75,8 +76,8 @@ version `a647d5d6`.
 
 ## Releases (maintainers)
 
-1. Update `version` in `Cargo.toml` and `Cargo.lock`, and rename `Unreleased` in `CHANGELOG.md` to
-   `X.Y.Z - date`.
+1. Update `version` in `Cargo.toml` and `Cargo.lock`, the `--tag` in the README's `cargo install`
+   command, and rename `Unreleased` in `CHANGELOG.md` to `X.Y.Z - date`.
 2. Wait for green CI on `main`.
 3. Run the Release workflow by hand on `main`: without a tag it only builds and tests all platforms.
 4. Push an annotated tag: `git tag -a vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`. The workflow
