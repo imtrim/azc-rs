@@ -63,23 +63,24 @@ What azc covers in the [Aéza API v2](https://my.aeza.net/api/v2/docs):
 
 | | TUI | CLI |
 | --- | --- | --- |
-| Service list and details | ✅ Yes | 🚧 List only |
-| Power, rescue mode, VNC, password, OS reinstall | ✅ Yes | 📋 Planned |
+| Service list and details | ✅ Yes | ✅ Yes |
+| Power, rescue mode, VNC, password, OS reinstall | ✅ Yes | ✅ Yes |
 | CPU and RAM charts | ✅ Yes | ➖ No |
-| Backups and their schedule | ✅ Yes | 📋 Planned |
-| Renewal and auto-renewal | ✅ Yes | 📋 Planned |
-| IPv4, PTR records | ✅ Yes | 📋 Planned |
+| Backups and their schedule | ✅ Yes | ✅ Yes |
+| Renewal and auto-renewal | ✅ Yes | ✅ Yes |
+| IPv4, PTR records | ✅ Yes | ✅ Yes |
 | Orders, plan upgrades, extra resources | ✅ Yes | ➖ No |
-| Domains and DNS records | ✅ Yes | 📋 Planned |
+| Domains and DNS records | ✅ Yes | ✅ Yes |
 | Domain registration | 📋 Planned | ➖ No |
-| Balance and transactions | ✅ Yes | 📋 Planned |
+| Balance and transactions | ✅ Yes | ✅ Yes |
 | Top-ups, auto top-up, saved payment methods | ✅ Yes | ➖ No |
 | Bonuses, promo codes, referral program, withdrawals | ✅ Yes | ➖ No |
 | Support tickets with attachments | ✅ Yes | ➖ No |
 | Notifications | ✅ Yes | ➖ No |
-| SSH keys | ✅ Yes | 📋 Planned |
+| SSH keys | ✅ Yes | ✅ Yes |
 | Aéza API keys and sessions | ✅ Yes | ➖ No |
 | Several accounts (profiles) | ✅ Yes | ✅ Yes |
+| Shell completions and a man page | ➖ No | ✅ Yes |
 | aeza.ru accounts | 🚧 Needs testing | 🚧 Needs testing |
 | WAF and CDN | 📋 Planned | ➖ No |
 | VPN profiles | 📋 Planned | ➖ No |
@@ -167,13 +168,47 @@ Every profile remembers its site. aeza.ru has not been tested with a real accoun
 
 ## Command line
 
+Every command takes a service, domain, backup or key by name or by ID. `--json` prints JSON for
+scripts, and `azc help COMMAND` lists all options.
+
 ```sh
-azc                  # dashboard
-azc services         # table of services
-azc services --json  # the same as JSON
-azc update           # check for a new version and print the command to install it
-azc --version        # version, commit and target
+azc services                          # table of services
+azc service show web-1                # details of one service
+azc service restart web-1             # also start, stop, rescue, vnc, password, reinstall, delete
+azc service renew web-1 --term month  # renew from the balance
+azc service auto-renew web-1 off
+azc backup list web-1                 # also create, restore, delete, enable, disable
+azc backup schedule web-1 --every week --day sunday --keep 3
+azc ip list web-1                     # also ptr and main
+azc domain list                       # also add, delete, verify, delegation, ns
+azc dns add example.com A www 203.0.113.10 --ttl 300
+azc dns set example.com 41 --content 203.0.113.11
+azc ssh-key add laptop ~/.ssh/id_ed25519.pub
+azc os                                # systems and recipes for reinstalling
+azc balance
+azc transactions --limit 50
+azc update                            # check for a new version
 ```
+
+Commands that change a server, charge the balance or delete something ask first, like the dashboard.
+Paid ones show the price and stop if Aéza gives none. In scripts add `--yes` to answer for you:
+without a terminal and without `--yes` such commands refuse. `service password` and `service
+reinstall` print the new root password, or read one with `--password-stdin`.
+
+### Completions and the manual
+
+`get.sh` installs the man page and the completions for bash, zsh and fish into `~/.local/share`.
+After a manual install, or for PowerShell and elvish:
+
+```sh
+azc man > ~/.local/share/man/man1/azc.1
+azc completions bash > ~/.local/share/bash-completion/completions/azc
+azc completions zsh > ~/.local/share/zsh/site-functions/_azc   # and fpath+=(~/.local/share/zsh/site-functions)
+azc completions fish > ~/.config/fish/completions/azc.fish
+azc completions powershell >> $PROFILE
+```
+
+If `man azc` finds nothing, add `~/.local/share/man` to `MANPATH`.
 
 ## Keys
 

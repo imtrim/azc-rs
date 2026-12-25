@@ -49,7 +49,8 @@ cargo test --locked --features demo
 ## Layout
 
 ```
-src/main.rs          command line
+src/main.rs          start: dashboard or command line
+src/cli/             commands, questions, man page and completions
 src/config.rs        config file and profiles
 src/api/             API client, models, lenient decoding, errors
 src/tui/app.rs       state, data sources, auto-refresh

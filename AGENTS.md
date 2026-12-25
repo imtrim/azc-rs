@@ -74,6 +74,9 @@ Development is trunk-based:
 - Decode API answers leniently with the helpers in `src/api/de.rs`. The API docs are not always
   exact: https://my.aeza.net/api/v2/docs
 - Reinstalling, restoring a backup and deleting a service require typing its name.
+- CLI commands are in `src/cli/`. A command that changes something asks with `confirm`, or
+  `confirm_name` for destructive ones; `--yes` skips the question. Paid commands show the price and
+  stop without one. Tests are in `src/cli/tests.rs`.
 - TUI scenarios are in `src/tui/tests.rs`: `harness(routes)` starts the mock server, `h.key(..)`
   presses keys, `h.screen()` returns the text on the screen.
 

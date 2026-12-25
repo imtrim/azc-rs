@@ -126,3 +126,6 @@ jobs:
             sleep 20
           done
           "$HOME/.local/bin/azc" --version
+          test -s "$HOME/.local/share/man/man1/azc.1"
+          test -s "$HOME/.local/share/bash-completion/completions/azc"
+          MANPATH="$HOME/.local/share/man" man -w azc || true

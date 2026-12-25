@@ -2,6 +2,15 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- Command line: service details and control (power, rescue, VNC, root password, OS reinstall,
+  renewal, auto-renewal, deletion), backups and their schedule, IPv4 and PTR, domains and DNS
+  records, SSH keys, operating systems, balance and transactions
+- `--json` works for every command that lists something, `--yes` answers questions in scripts
+- `azc completions SHELL` and `azc man`; `get.sh` installs the man page and completions
+- The dashboard says that it needs a terminal instead of crashing without one
+
 ## 1.1.0 - 2026-12-21
 
 - aeza.ru accounts: choose the site next to the API key or with `--site ru`. Every profile keeps its

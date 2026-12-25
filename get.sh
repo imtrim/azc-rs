@@ -1,6 +1,7 @@
 #!/bin/sh
 # Installs the latest azc release on Linux and macOS (x86_64 and arm64).
 # AZC_INSTALL_DIR changes the target directory (default: ~/.local/bin).
+# The man page and shell completions go to ~/.local/share.
 set -eu
 
 repo=imtrim/azc-rs
@@ -42,6 +43,32 @@ target() {
     esac
 }
 
+write() {
+    mkdir -p "$(dirname "$2")" 2>/dev/null || return 1
+    if "$bin" $1 >"$2.tmp" 2>/dev/null; then
+        mv -f "$2.tmp" "$2"
+        echo "$3 $2"
+    else
+        rm -f "$2.tmp"
+        return 1
+    fi
+}
+
+extras() {
+    bin=$1
+    data=${XDG_DATA_HOME:-$HOME/.local/share}
+    write man "$data/man/man1/azc.1" "man page" || true
+    write "completions bash" "$data/bash-completion/completions/azc" "bash completion" || true
+    if command -v zsh >/dev/null 2>&1; then
+        if write "completions zsh" "$data/zsh/site-functions/_azc" "zsh completion"; then
+            echo "  for zsh add to ~/.zshrc, before compinit: fpath+=($data/zsh/site-functions)"
+        fi
+    fi
+    if command -v fish >/dev/null 2>&1; then
+        write "completions fish" "${XDG_CONFIG_HOME:-$HOME/.config}/fish/completions/azc.fish" "fish completion" || true
+    fi
+}
+
 main() {
     asset=azc-$(target)
     need curl
@@ -74,6 +101,7 @@ main() {
     chmod 755 "$tmp"
     mv -f "$tmp" "$dir/azc"
     echo "checksum ok, installed to $dir/azc"
+    extras "$dir/azc"
 
     case ":$PATH:" in
         *":$dir:"*) echo "run: azc" ;;
